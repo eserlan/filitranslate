@@ -407,7 +407,8 @@
       throw new Error(err?.error?.message || `API error ${res.status}`);
     }
     const data = await res.json();
-    return data.client_secret;
+    // The API returns { value: "...", expires_at: ... }
+    return data.value;
   }
 
   // ── Start ─────────────────────────────────────────────────
