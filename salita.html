@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salita — Filipino · English</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:      #0d0f14;
+      --surface: #151820;
+      --border:  #232736;
+      --accent:  #e8c97a;
+      --accent2: #7a9ee8;
+      --text:    #e8e4d9;
+      --muted:   #6b7080;
+      --red:     #e87a7a;
+      --green:   #7ae8a4;
+      --r:       14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    .app {
+      position: relative; z-index: 1;
+      min-height: 100dvh;
+      display: flex; flex-direction: column;
+      align-items: center;
+      padding: 36px 16px 56px;
+      gap: 24px;
+    }
+
+    header { text-align: center; }
+
+    .wordmark {
+      font-size: clamp(2.2rem, 8vw, 3.2rem);
+      font-weight: 300; font-style: italic;
+      line-height: 1; color: var(--accent);
+    }
+    .tagline {
+      margin-top: 5px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .lang-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 12px; padding: 5px 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px;
+      font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    }
+    .lang-badge .arr { color: var(--accent2); }
+
+    /* API key section */
+    .key-section {
+      width: 100%; max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .key-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .key-row { display: flex; gap: 8px; }
+    .key-input {
+      flex: 1;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px;
+      color: var(--text); font-family: 'DM Mono', monospace;
+      font-size: 0.78rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    .key-input:focus { border-color: var(--accent2); }
+    .key-input::placeholder { color: var(--muted); }
+    .key-save {
+      padding: 10px 16px;
+      background: var(--accent); border: none; border-radius: 8px;
+      color: #0d0f14; font-family: 'DM Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 0.06em;
+      cursor: pointer; font-weight: 500;
+      transition: opacity 0.15s, transform 0.15s;
+      white-space: nowrap;
+    }
+    .key-save:hover { opacity: 0.88; transform: scale(1.03); }
+    .key-hint {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem; color: var(--muted); line-height: 1.5;
+    }
+    .key-hint a { color: var(--accent2); text-decoration: none; }
+    .key-saved { color: var(--green) !important; }
+
+    /* Main card */
+    .card {
+      width: 100%; max-width: 480px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden;
+    }
+
+    .control-bar {
+      display: flex; align-items: center; gap: 14px;
+      padding: 18px 20px; border-bottom: 1px solid var(--border);
+    }
+
+    .mic-btn {
+      flex-shrink: 0; width: 54px; height: 54px;
+      border-radius: 50%; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--border); font-size: 1.4rem;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .mic-btn:active { transform: scale(0.93); }
+    .mic-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .mic-btn.recording {
+      background: #3a1a1a;
+      box-shadow: 0 0 0 3px #e87a7a28;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 3px #e87a7a28; }
+      50%      { box-shadow: 0 0 0 10px #e87a7a0a; }
+    }
+
+    .control-info { flex: 1; min-width: 0; }
+    .control-status {
+      font-family: 'DM Mono', monospace; font-size: 0.76rem;
+      color: var(--muted); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .control-status.active { color: var(--green); }
+    .control-status.error  { color: var(--red); }
+
+    .level-bar {
+      margin-top: 7px; height: 3px;
+      background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+    .level-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius: 2px; width: 0%;
+      transition: width 0.08s ease-out;
+    }
+
+    /* Transcripts — stacked on mobile */
+    .panels { display: flex; flex-direction: column; }
+
+    .panel { padding: 16px 20px 20px; }
+    .panel:first-child { border-bottom: 1px solid var(--border); }
+
+    .panel-label {
+      font-family: 'DM Mono', monospace; font-size: 0.63rem;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .panel-label .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--border); flex-shrink: 0;
+    }
+    .panel-label.src .dot { background: #e87a7a88; }
+    .panel-label.tgt .dot { background: #7ae8a488; }
+
+    .transcript {
+      min-height: 80px; max-height: 160px;
+      overflow-y: auto; font-size: 1rem;
+      font-weight: 300; line-height: 1.75;
+      color: var(--text); word-break: break-word;
+    }
+    .transcript.ph { color: var(--muted); font-style: italic; font-size: 0.9rem; }
+
+    .vol-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 20px; border-top: 1px solid var(--border);
+    }
+    .vol-label {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); flex-shrink: 0;
+    }
+    input[type=range] {
+      flex: 1; -webkit-appearance: none;
+      height: 3px; background: var(--border);
+      border-radius: 2px; outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 18px; height: 18px;
+      border-radius: 50%; background: var(--accent); cursor: pointer;
+    }
+
+    audio { display: none; }
+
+    footer {
+      font-family: 'DM Mono', monospace; font-size: 0.6rem;
+      letter-spacing: 0.1em; color: var(--muted);
+      text-align: center; opacity: 0.5;
+    }
+
+    .spinner {
+      display: inline-block; width: 11px; height: 11px;
+      border: 2px solid var(--border); border-top-color: var(--accent);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      margin-right: 5px; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="wordmark">Salita</div>
+    <div class="tagline">Real-time speech translation</div>
+    <div class="lang-badge">
+      <span>Filipino / Tagalog</span>
+      <span class="arr">→</span>
+      <span>English</span>
+    </div>
+  </header>
+
+  <!-- API key entry -->
+  <div class="key-section">
+    <div class="key-label">OpenAI API Key</div>
+    <div class="key-row">
+      <input class="key-input" type="password" id="apiKey"
+        placeholder="sk-..." autocomplete="off" spellcheck="false" />
+      <button class="key-save" id="saveKey">Save</button>
+    </div>
+    <div class="key-hint" id="keyHint">
+      Key is stored only in your browser's localStorage.<br>
+      Get one at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a>
+    </div>
+  </div>
+
+  <!-- Translator -->
+  <div class="card">
+    <div class="control-bar">
+      <button class="mic-btn" id="micBtn" disabled>🎙️</button>
+      <div class="control-info">
+        <div class="control-status" id="status">Enter your API key above</div>
+        <div class="level-bar"><div class="level-fill" id="levelFill"></div></div>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-label src"><span class="dot"></span>Filipino (source)</div>
+        <div class="transcript ph" id="sourceText">Magsalita ka nang Filipino…</div>
+      </div>
+      <div class="panel">
+        <div class="panel-label tgt"><span class="dot"></span>English (translation)</div>
+        <div class="transcript ph" id="targetText">Translation will appear here…</div>
+      </div>
+    </div>
+
+    <div class="vol-row">
+      <span class="vol-label">Volume</span>
+      <input type="range" id="volume" min="0" max="1" step="0.05" value="1" />
+    </div>
+  </div>
+
+  <audio id="translatedAudio" autoplay playsinline></audio>
+
+  <footer>Powered by OpenAI gpt-realtime-translate · WebRTC</footer>
+</div>
+
+<script>
+  // ── Elements ──────────────────────────────────────────────
+  const apiKeyInput  = document.getElementById('apiKey');
+  const saveKeyBtn   = document.getElementById('saveKey');
+  const keyHint      = document.getElementById('keyHint');
+  const micBtn       = document.getElementById('micBtn');
+  const statusEl     = document.getElementById('status');
+  const sourceText   = document.getElementById('sourceText');
+  const targetText   = document.getElementById('targetText');
+  const audioEl      = document.getElementById('translatedAudio');
+  const levelFill    = document.getElementById('levelFill');
+  const volumeInput  = document.getElementById('volume');
+
+  let pc = null, stream = null, rafId = null, isActive = false;
+
+  // ── API key persistence ───────────────────────────────────
+  const STORAGE_KEY = 'salita_openai_key';
+
+  function loadKey() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      apiKeyInput.value = saved;
+      enableMic();
+      keyHint.textContent = '✓ Key loaded from storage.';
+      keyHint.classList.add('key-saved');
+    }
+  }
+
+  function enableMic() {
+    micBtn.disabled = false;
+    setStatus('Tap the mic to start translating');
+  }
+
+  saveKeyBtn.addEventListener('click', () => {
+    const key = apiKeyInput.value.trim();
+    if (!key.startsWith('sk-')) {
+      keyHint.textContent = '⚠ That doesn\'t look like a valid key (should start with sk-).';
+      keyHint.classList.remove('key-saved');
+      return;
+    }
+    localStorage.setItem(STORAGE_KEY, key);
+    keyHint.textContent = '✓ Key saved to localStorage.';
+    keyHint.classList.add('key-saved');
+    enableMic();
+  });
+
+  loadKey();
+
+  // ── Utilities ─────────────────────────────────────────────
+  volumeInput.addEventListener('input', () => { audioEl.volume = volumeInput.value; });
+
+  function setStatus(msg, cls = '') {
+    statusEl.textContent = msg;
+    statusEl.className = 'control-status' + (cls ? ' ' + cls : '');
+  }
+
+  function setStatusHTML(html) {
+    statusEl.innerHTML = html;
+    statusEl.className = 'control-status';
+  }
+
+  function resetTranscripts() {
+    sourceText.textContent = 'Magsalita ka nang Filipino…';
+    sourceText.classList.add('ph');
+    targetText.textContent = 'Translation will appear here…';
+    targetText.classList.add('ph');
+  }
+
+  function appendText(el, delta) {
+    if (el.classList.contains('ph')) { el.textContent = ''; el.classList.remove('ph'); }
+    el.textContent += delta;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  // ── Level meter ───────────────────────────────────────────
+  function startLevelMeter(ms) {
+    const ctx = new AudioContext();
+    const src = ctx.createMediaStreamSource(ms);
+    const an  = ctx.createAnalyser(); an.fftSize = 256;
+    src.connect(an);
+    const buf = new Uint8Array(an.frequencyBinCount);
+    (function tick() {
+      an.getByteFrequencyData(buf);
+      const avg = buf.reduce((a,b)=>a+b,0)/buf.length;
+      levelFill.style.width = Math.min(100, avg * 2.8) + '%';
+      rafId = requestAnimationFrame(tick);
+    })();
+  }
+  function stopLevelMeter() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    levelFill.style.width = '0%';
+  }
+
+  // ── Core: get client secret directly from OpenAI ──────────
+  // We call the client_secrets endpoint ourselves — no server needed.
+  async function getClientSecret(apiKey) {
+    const res = await fetch(
+      'https://api.openai.com/v1/realtime/translations/client_secrets',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          session: {
+            model: 'gpt-realtime-translate',
+            audio: {
+              input: {
+                transcription: { model: 'gpt-realtime-whisper' },
+                noise_reduction: { type: 'near_field' },
+              },
+              output: { language: 'en' },
+            },
+          },
+        }),
+      }
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `API error ${res.status}`);
+    }
+    const data = await res.json();
+    return data.client_secret;
+  }
+
+  // ── Start ─────────────────────────────────────────────────
+  async function start() {
+    const apiKey = apiKeyInput.value.trim();
+    if (!apiKey) { setStatus('Please enter your API key first', 'error'); return; }
+
+    micBtn.disabled = true;
+    setStatusHTML('<span class="spinner"></span>Requesting microphone…');
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      startLevelMeter(stream);
+
+      setStatusHTML('<span class="spinner"></span>Connecting…');
+      const clientSecret = await getClientSecret(apiKey);
+
+      pc = new RTCPeerConnection();
+      stream.getAudioTracks().forEach(t => pc.addTrack(t, stream));
+
+      pc.ontrack = ({ streams }) => {
+        audioEl.srcObject = streams[0];
+        audioEl.volume = parseFloat(volumeInput.value);
+        // iOS requires a user-gesture play
+        audioEl.play().catch(() => {});
+      };
+
+      const events = pc.createDataChannel('oai-events');
+      events.onmessage = ({ data }) => {
+        try {
+          const e = JSON.parse(data);
+          if (e.type === 'session.input_transcript.delta')  appendText(sourceText, e.delta);
+          if (e.type === 'session.output_transcript.delta') appendText(targetText, e.delta);
+        } catch(_) {}
+      };
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      const sdpRes = await fetch(
+        'https://api.openai.com/v1/realtime/translations/calls',
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${clientSecret}`,
+            'Content-Type': 'application/sdp',
+          },
+          body: offer.sdp,
+        }
+      );
+
+      if (!sdpRes.ok) throw new Error('SDP error ' + sdpRes.status);
+      await pc.setRemoteDescription({ type: 'answer', sdp: await sdpRes.text() });
+
+      isActive = true;
+      micBtn.classList.add('recording');
+      micBtn.innerHTML = '⏹';
+      micBtn.disabled = false;
+      setStatus('● Live — speak Filipino', 'active');
+      resetTranscripts();
+
+    } catch (err) {
+      console.error(err);
+      setStatus(err.message, 'error');
+      stop(false);
+      micBtn.disabled = false;
+    }
+  }
+
+  // ── Stop ──────────────────────────────────────────────────
+  function stop(updateBtn = true) {
+    if (pc)     { pc.close(); pc = null; }
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    stopLevelMeter();
+    audioEl.srcObject = null;
+    isActive = false;
+    if (updateBtn) {
+      micBtn.classList.remove('recording');
+      micBtn.innerHTML = '🎙️';
+      micBtn.disabled = false;
+      setStatus('Tap the mic to start translating');
+    }
+  }
+
+  micBtn.addEventListener('click', () => isActive ? stop() : start());
+</script>
+</body>
+</html>
